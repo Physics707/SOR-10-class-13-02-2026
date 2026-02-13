@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Суммативная работа - Постоянный ток</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .question-number {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .timer {
+            font-weight: 700;
+            color: #e74c3c;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer.warning {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            padding: 20px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .number-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.4s ease;
+        }
+
+        .results {
+            text-align: center;
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .score {
+            font-size: 72px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 30px 0;
+        }
+
+        .result-message {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .result-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .result-details p {
+            margin: 10px 0;
+            font-size: 16px;
+            color: #555;
+        }
+
+        .warning-message {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #856404;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .warning-icon {
+            font-size: 24px;
+        }
+
+        .initial-screen {
+            display: block;
+        }
+
+        .test-screen {
+            display: none;
+        }
+
+        .cheating-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            text-align: center;
+            display: none;
+        }
+
+        .cheating-alert.active {
+            display: block;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+            25% { transform: translate(-50%, -50%) rotate(-5deg); }
+            75% { transform: translate(-50%, -50%) rotate(5deg); }
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .timer {
+                font-size: 16px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    <div class="cheating-alert" id="cheatingAlert">
+        <h2 style="color: #e74c3c; margin-bottom: 20px;">⚠️ Обнаружена попытка списывания!</h2>
+        <p style="font-size: 18px; margin-bottom: 20px;">Вы свернули окно браузера или переключились на другую вкладку.</p>
+        <p style="font-size: 16px; color: #666;">Тест автоматически завершён. Результаты отправлены.</p>
+    </div>
+
+    <div class="container">
+        <!-- Начальный экран -->
+        <div class="initial-screen" id="initialScreen">
+            <h1>Суммативная работа</h1>
+            <p class="subtitle">Постоянный ток. ЭДС и внутреннее сопротивление. Закон Ома для полной цепи</p>
+            
+            <div class="warning-message">
+                <span class="warning-icon">⚠️</span>
+                <div>
+                    <strong>Важно!</strong> При сворачивании окна или переключении на другую вкладку тест будет автоматически завершён.
+                </div>
+            </div>
+
+            <form id="studentForm">
+                <div class="form-group">
+                    <label for="fullName">Фамилия и Имя *</label>
+                    <input type="text" id="fullName" required placeholder="">
+                </div>
+
+                <div class="form-group">
+                    <label for="variant">Вариант *</label>
+                    <select id="variant" required>
+                        <option value="">Выберите вариант</option>
+                        <option value="1">Вариант 1</option>
+                        <option value="2">Вариант 2</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="classGroup">Класс *</label>
+                    <select id="classGroup" required>
+                        <option value="">Выберите класс</option>
+                        <option value="10Б">10Б</option>
+                        <option value="10Г">10Г</option>
+                        <option value="10Д">10Д</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">Начать тест</button>
+            </form>
+        </div>
+
+        <!-- Экран теста -->
+        <div class="test-screen" id="testScreen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="question-container active" id="questionContainer">
+                <div class="question-header">
+                    <span class="question-number" id="questionNumber">Вопрос 1 из 16</span>
+                    <span class="timer" id="timer">⏱️ 1:00</span>
+                </div>
+
+                <div class="question-text" id="questionText"></div>
+                
+                <div id="answerArea"></div>
+
+                <button class="btn" id="nextBtn">Следующий вопрос</button>
+            </div>
+
+            <div class="results" id="results">
+                <h2 style="color: #667eea;">Тест завершён!</h2>
+                <div class="score" id="finalScore">0/16</div>
+                <p class="result-message" id="resultMessage"></p>
+                <div class="result-details">
+                    <p><strong>ФИ:</strong> <span id="resultName"></span></p>
+                    <p><strong>Класс:</strong> <span id="resultClass"></span></p>
+                    <p><strong>Вариант:</strong> <span id="resultVariant"></span></p>
+                    <p><strong>Баллов:</strong> <span id="resultPoints"></span></p>
+                    <p><strong>Попытка:</strong> <span id="resultAttempt"></span></p>
+                </div>
+                <p style="margin-top: 20px; color: #27ae60; font-weight: 600;">✓ Результаты отправлены в Google Таблицы</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Вопросы для двух вариантов
+        const questions = {
+            1: [
+                // Теоретические вопросы (8 шт, 1 минута каждый)
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'Что такое электродвижущая сила (ЭДС) источника тока?',
+                    options: [
+                        'Работа сторонних сил по перемещению единичного заряда',
+                        'Сила, действующая на заряд в электрическом поле',
+                        'Разность потенциалов на полюсах источника при разомкнутой цепи',
+                        'Мощность источника тока'
+                    ],
+                    correct: 0
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'Внутреннее сопротивление источника тока - это:',
+                    options: [
+                        'Сопротивление внешней цепи',
+                        'Сопротивление самого источника тока',
+                        'Сумма всех сопротивлений в цепи',
+                        'Сопротивление проводников'
+                    ],
+                    correct: 1
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'Напряжение на участке цепи - это:',
+                    options: [
+                        'Работа электрического поля по перемещению единичного заряда',
+                        'Сила тока в цепи',
+                        'ЭДС источника',
+                        'Мощность на участке цепи'
+                    ],
+                    correct: 0
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'Закон Ома для полной цепи имеет вид:',
+                    options: [
+                        'I = U / R',
+                        'I = ε / (R + r)',
+                        'U = I × R',
+                        'P = I² × R'
+                    ],
+                    correct: 1
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'При коротком замыкании сила тока в цепи:',
+                    options: [
+                        'Равна нулю',
+                        'Минимальна',
+                        'Максимальна',
+                        'Не изменяется'
+                    ],
+                    correct: 2
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'Разность потенциалов между двумя точками - это:',
+                    options: [
+                        'Сумма потенциалов',
+                        'Работа по перемещению заряда между точками',
+                        'Напряжение между этими точками',
+                        'ЭДС источника'
+                    ],
+                    correct: 2
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'При увеличении внешнего сопротивления напряжение на клеммах источника:',
+                    options: [
+                        'Уменьшается',
+                        'Увеличивается',
+                        'Не изменяется',
+                        'Становится равным нулю'
+                    ],
+                    correct: 1
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'Сторонние силы в источнике тока совершают работу за счёт:',
+                    options: [
+                        'Только тепловой энергии',
+                        'Химической, механической или другой энергии',
+                        'Электрического поля',
+                        'Магнитного поля'
+                    ],
+                    correct: 1
+                },
+                // Численные вопросы (8 шт, 2 минуты каждый)
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'Источник с ЭДС 12 В и внутренним сопротивлением 1 Ом замкнут на внешнее сопротивление 5 Ом. Найдите силу тока в цепи (А).',
+                    answer: 2
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'ЭДС источника 15 В, внутреннее сопротивление 0.5 Ом, внешнее сопротивление 9.5 Ом. Найдите напряжение на внешнем участке цепи (В).',
+                    answer: 14.25
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'При силе тока 2 А напряжение на клеммах источника 10 В, а при силе тока 4 А напряжение 8 В. Найдите ЭДС источника (В).',
+                    answer: 12
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'Источник с ЭДС 24 В имеет внутреннее сопротивление 2 Ом. Найдите силу тока короткого замыкания (А).',
+                    answer: 12
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'При подключении резистора 10 Ом к источнику, сила тока равна 1.2 А. При подключении резистора 5 Ом сила тока равна 2 А. Найдите внутреннее сопротивление источника (Ом).',
+                    answer: 2
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'Два источника с ЭДС 6 В и 9 В соединены последовательно. Общее внутреннее сопротивление 1.5 Ом, внешнее сопротивление 13.5 Ом. Найдите силу тока (А).',
+                    answer: 1
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'ЭДС источника 20 В, при силе тока 5 А напряжение на клеммах 18 В. Найдите внутреннее сопротивление (Ом).',
+                    answer: 0.4
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'Источник с ЭДС 30 В и внутренним сопротивлением 3 Ом замкнут на сопротивление 12 Ом. Найдите мощность, выделяющуюся на внешнем сопротивлении (Вт).',
+                    answer: 48
+                }
+            ],
+            2: [
+                // Теоретические вопросы Вариант 2
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'ЭДС измеряется в:',
+                    options: [
+                        'Амперах',
+                        'Вольтах',
+                        'Омах',
+                        'Ваттах'
+                    ],
+                    correct: 1
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'При увеличении силы тока напряжение на клеммах источника:',
+                    options: [
+                        'Увеличивается',
+                        'Уменьшается',
+                        'Не изменяется',
+                        'Становится равным ЭДС'
+                    ],
+                    correct: 1
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'Работа сторонних сил в источнике тока равна:',
+                    options: [
+                        'q × U',
+                        'q × ε',
+                        'I × R',
+                        'I² × R × t'
+                    ],
+                    correct: 1
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'При разомкнутой цепи напряжение на клеммах источника:',
+                    options: [
+                        'Равно нулю',
+                        'Равно ЭДС',
+                        'Меньше ЭДС',
+                        'Больше ЭДС'
+                    ],
+                    correct: 1
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'Падение напряжения внутри источника равно:',
+                    options: [
+                        'I × r',
+                        'I × R',
+                        'ε',
+                        'U'
+                    ],
+                    correct: 0
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'Полное сопротивление цепи - это:',
+                    options: [
+                        'Только внешнее сопротивление',
+                        'Только внутреннее сопротивление',
+                        'Сумма внешнего и внутреннего сопротивлений',
+                        'Разность внешнего и внутреннего сопротивлений'
+                    ],
+                    correct: 2
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'Какая энергия преобразуется в источнике тока в электрическую?',
+                    options: [
+                        'Только электрическая',
+                        'Химическая, механическая или другая',
+                        'Только тепловая',
+                        'Только световая'
+                    ],
+                    correct: 1
+                },
+                {
+                    type: 'theory',
+                    time: 60,
+                    question: 'При последовательном соединении источников тока общая ЭДС:',
+                    options: [
+                        'Равна ЭДС одного источника',
+                        'Равна сумме ЭДС всех источников',
+                        'Равна произведению ЭДС',
+                        'Равна нулю'
+                    ],
+                    correct: 1
+                },
+                // Численные вопросы Вариант 2
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'Источник с ЭДС 18 В и внутренним сопротивлением 2 Ом замкнут на внешнее сопротивление 7 Ом. Найдите силу тока в цепи (А).',
+                    answer: 2
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'ЭДС источника 20 В, внутреннее сопротивление 1 Ом, внешнее сопротивление 9 Ом. Найдите напряжение на внешнем участке цепи (В).',
+                    answer: 18
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'При силе тока 3 А напряжение на клеммах источника 12 В, а при силе тока 6 А напряжение 9 В. Найдите ЭДС источника (В).',
+                    answer: 15
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'Источник с ЭДС 36 В имеет внутреннее сопротивление 3 Ом. Найдите силу тока короткого замыкания (А).',
+                    answer: 12
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'При подключении резистора 8 Ом к источнику, сила тока равна 1.5 А. При подключении резистора 4 Ом сила тока равна 2.5 А. Найдите внутреннее сопротивление источника (Ом).',
+                    answer: 2
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'Два источника с ЭДС 8 В и 12 В соединены последовательно. Общее внутреннее сопротивление 2 Ом, внешнее сопротивление 18 Ом. Найдите силу тока (А).',
+                    answer: 1
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'ЭДС источника 25 В, при силе тока 4 А напряжение на клеммах 23 В. Найдите внутреннее сопротивление (Ом).',
+                    answer: 0.5
+                },
+                {
+                    type: 'numeric',
+                    time: 120,
+                    question: 'Источник с ЭДС 40 В и внутренним сопротивлением 4 Ом замкнут на сопротивление 16 Ом. Найдите мощность, выделяющуюся на внешнем сопротивлении (Вт).',
+                    answer: 64
+                }
+            ]
+        };
+
+        // Глобальные переменные
+        let studentData = {};
+        let currentVariant = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let answers = [];
+        let timerInterval;
+        let timeLeft = 0;
+        let testStarted = false;
+        let cheatingDetected = false;
+        let attemptCount = 1;
+
+        // Элементы DOM
+        const initialScreen = document.getElementById('initialScreen');
+        const testScreen = document.getElementById('testScreen');
+        const studentForm = document.getElementById('studentForm');
+        const questionContainer = document.getElementById('questionContainer');
+        const results = document.getElementById('results');
+        const questionNumber = document.getElementById('questionNumber');
+        const timer = document.getElementById('timer');
+        const questionText = document.getElementById('questionText');
+        const answerArea = document.getElementById('answerArea');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressFill = document.getElementById('progressFill');
+        const cheatingAlert = document.getElementById('cheatingAlert');
+        const overlay = document.getElementById('overlay');
+
+        // Обработка формы
+        studentForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            studentData = {
+                fullName: document.getElementById('fullName').value,
+                variant: document.getElementById('variant').value,
+                classGroup: document.getElementById('classGroup').value
+            };
+
+            currentVariant = questions[studentData.variant];
+            
+            initialScreen.style.display = 'none';
+            testScreen.style.display = 'block';
+            testStarted = true;
+            
+            loadQuestion();
+            startAntiCheat();
+        });
+
+        // Загрузка вопроса
+        function loadQuestion() {
+            if (currentQuestion >= currentVariant.length) {
+                finishTest();
+                return;
+            }
+
+            const q = currentVariant[currentQuestion];
+            
+            questionNumber.textContent = `Вопрос ${currentQuestion + 1} из 16`;
+            questionText.textContent = q.question;
+            
+            // Обновление прогресс-бара
+            const progress = ((currentQuestion) / currentVariant.length) * 100;
+            progressFill.style.width = progress + '%';
+
+            // Создание области для ответа
+            answerArea.innerHTML = '';
+            
+            if (q.type === 'theory') {
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                
+                q.options.forEach((option, index) => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    optionDiv.innerHTML = `
+                        <input type="radio" name="answer" value="${index}" id="opt${index}">
+                        <label for="opt${index}" style="cursor: pointer; flex: 1;">${option}</label>
+                    `;
+                    
+                    optionDiv.addEventListener('click', () => {
+                        document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                        optionDiv.classList.add('selected');
+                        document.getElementById(`opt${index}`).checked = true;
+                        nextBtn.disabled = false;
+                    });
+                    
+                    optionsDiv.appendChild(optionDiv);
+                });
+                
+                answerArea.appendChild(optionsDiv);
+            } else {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.step = 'any';
+                input.className = 'number-input';
+                input.placeholder = 'Введите ответ (только число)';
+                input.addEventListener('input', () => {
+                    nextBtn.disabled = !input.value;
+                });
+                answerArea.appendChild(input);
+            }
+
+            nextBtn.disabled = true;
+            
+            // Запуск таймера
+            timeLeft = q.time;
+            updateTimer();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+                
+                if (timeLeft <= 10) {
+                    timer.classList.add('warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    nextQuestion();
+                }
+            }, 1000);
+        }
+
+        // Обновление таймера
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timer.textContent = `⏱️ ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Следующий вопрос
+        nextBtn.addEventListener('click', () => {
+            nextQuestion();
+        });
+
+        function nextQuestion() {
+            const q = currentVariant[currentQuestion];
+            let userAnswer;
+            let isCorrect = false;
+
+            if (q.type === 'theory') {
+                const selected = document.querySelector('input[name="answer"]:checked');
+                userAnswer = selected ? parseInt(selected.value) : -1;
+                isCorrect = userAnswer === q.correct;
+            } else {
+                const input = document.querySelector('.number-input');
+                userAnswer = input ? parseFloat(input.value) : null;
+                
+                // Проверка с допустимой погрешностью
+                if (userAnswer !== null) {
+                    const tolerance = Math.abs(q.answer) * 0.01; // 1% погрешность
+                    isCorrect = Math.abs(userAnswer - q.answer) <= tolerance;
+                }
+            }
+
+            if (isCorrect) {
+                score++;
+            }
+
+            answers.push({
+                question: currentQuestion + 1,
+                userAnswer: userAnswer,
+                correct: isCorrect
+            });
+
+            currentQuestion++;
+            timer.classList.remove('warning');
+            clearInterval(timerInterval);
+            
+            loadQuestion();
+        }
+
+        // Античитинг
+        function startAntiCheat() {
+            // Обнаружение сворачивания вкладки
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            window.addEventListener('blur', handleWindowBlur);
+        }
+
+        function handleVisibilityChange() {
+            if (document.hidden && testStarted && !cheatingDetected && currentQuestion < currentVariant.length) {
+                detectCheating();
+            }
+        }
+
+        function handleWindowBlur() {
+            if (testStarted && !cheatingDetected && currentQuestion < currentVariant.length) {
+                detectCheating();
+            }
+        }
+
+        function detectCheating() {
+            cheatingDetected = true;
+            testStarted = false;
+            clearInterval(timerInterval);
+            
+            overlay.classList.add('active');
+            cheatingAlert.classList.add('active');
+            
+            setTimeout(() => {
+                finishTest(true);
+            }, 3000);
+        }
+
+        // Завершение теста
+        function finishTest(isCheating = false) {
+            clearInterval(timerInterval);
+            testStarted = false;
+            
+            questionContainer.style.display = 'none';
+            results.classList.add('active');
+
+            // Отображение результатов
+            document.getElementById('finalScore').textContent = `${score}/16`;
+            document.getElementById('resultName').textContent = studentData.fullName;
+            document.getElementById('resultClass').textContent = studentData.classGroup;
+            document.getElementById('resultVariant').textContent = studentData.variant;
+            document.getElementById('resultPoints').textContent = score;
+            document.getElementById('resultAttempt').textContent = isCheating ? 'Списывание' : 'Честная';
+
+            let message = '';
+            const percentage = (score / 16) * 100;
+            
+            if (isCheating) {
+                message = 'Тест завершён досрочно из-за нарушения правил';
+            } else if (percentage >= 90) {
+                message = 'Отлично! Превосходный результат!';
+            } else if (percentage >= 75) {
+                message = 'Хорошо! Вы хорошо знаете материал!';
+            } else if (percentage >= 50) {
+                message = 'Удовлетворительно. Есть над чем поработать.';
+            } else {
+                message = 'Необходимо повторить материал.';
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+
+            // Отправка в Google Sheets
+            sendToGoogleSheets(isCheating);
+        }
+
+        // Отправка результатов в Google Sheets
+        function sendToGoogleSheets(isCheating) {
+            // URL вашего Google Apps Script Web App
+            const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwiA_6VPpwd3dR4D57Wygv1RjCxt_xeF717qRRcTq51utnOs6MTCk6S3jBBCnxPJAFt/exec';
+            
+            const data = {
+                timestamp: new Date().toLocaleString('ru-RU'),
+                fullName: studentData.fullName,
+                class: studentData.classGroup,
+                variant: studentData.variant,
+                score: score,
+                maxScore: 16,
+                percentage: ((score / 16) * 100).toFixed(1),
+                attempt: isCheating ? 'Списывание' : 'Честная',
+                details: JSON.stringify(answers)
+            };
+
+            // Для демонстрации - вывод в консоль
+            console.log('Данные для отправки в Google Sheets:', data);
+            
+            // Раскомментируйте следующий код после настройки Google Apps Script
+            
+           fetch(GOOGLE_SCRIPT_URL, {
+  method: 'POST',
+  mode: 'no-cors',
+  headers: {
+    'Content-Type': 'text/plain;charset=utf-8'
+  },
+  body: JSON.stringify(data)
+}).then(() => {
+  console.log('Результаты отправлены');
+}).catch(error => {
+  console.error('Ошибка отправки:', error);
+});
+
+        }
+    </script>
+</body>
+</html>
